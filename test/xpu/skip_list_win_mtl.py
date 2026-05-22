@@ -8,5 +8,13 @@
 
 skip_dict = {
     # failed on MTL windows, skip first for Preci
-    "test_xpu.py": ("test_mem_get_info_xpu",),
+    # test_mempool_*: SYCL runtime aborts in queue::wait() during MemPool
+    # destructor on MTL Windows CI node (intel/torch-xpu-ops#3314). The crash
+    # raises Fatal Python error: Aborted and tears down the whole pytest run.
+    "test_xpu.py": (
+        "test_mem_get_info_xpu",
+        "test_mempool_id",
+        "test_mempool_multithread",
+        "test_mempool_empty_cache",
+    ),
 }
