@@ -395,7 +395,17 @@ torch.xpu.synchronize()
         error_msg = error_msgs[module_name]
 
         if should_error:
-            self.assertIn(error_msg, output, "The expected error was not found")
+            # On Windows, SYCL_KERNEL_ASSERT does not propagate the failing
+            # condition string through stderr (only the generic
+            # "AssertHandler::printMessage" is emitted before the process is
+            # terminated). Detect the assertion firing via the non-zero
+            # subprocess exit code instead of by message-text matching.
+            if sys.platform == "win32":
+                self.assertNotEqual(
+                    p.returncode, 0, "Expected the subprocess to crash"
+                )
+            else:
+                self.assertIn(error_msg, output, "The expected error was not found")
         else:
             self.assertNotIn("Error", output, "Should not have produced an error")
     else:
