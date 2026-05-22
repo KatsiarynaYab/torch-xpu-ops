@@ -16119,8 +16119,11 @@ if __name__ == '__main__':
         has_hip_assert = "HIP error" in stderr and "launch failure" in stderr
         # XPU/SYCL: Windows DPC++ runtime produces "AssertHandler::printMessage",
         # Linux __assert_fail produces "Assertion `expr` failed."
-        has_xpu_assert = "AssertHandler" in stderr or (
-            "Assertion" in stderr and "failed" in stderr
+        # On some Windows configurations, device assertions cause device lost errors.
+        has_xpu_assert = (
+            "AssertHandler" in stderr
+            or ("Assertion" in stderr and "failed" in stderr)
+            or "UR_RESULT_ERROR_DEVICE_LOST" in stderr
         )
         self.assertTrue(
             has_cuda_assert or has_hip_assert or has_xpu_assert,
